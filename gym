@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل التمارين الاحترافي - لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-color: #00f2ff;
+        --accent-color: #00d2d3;
+        --bg-color: #0f1115;
+        --card-bg: rgba(30, 35, 40, 0.9);
+        --text-color: #ffffff;
+        --border-radius: 16px;
+    }
+
+    body {
+        font-family: 'Tajawal', sans-serif;
+        background-color: var(--bg-color);
+        background-image: radial-gradient(circle at 50% 0%, #1a2a3a 0%, #0f1115 100%);
+        color: var(--text-color);
+        display: flex; flex-direction: column; align-items: center;
+        margin: 0; padding: 20px; min-height: 100vh;
+        user-select: none; overflow-x: hidden;
+    }
+
+    h1 { 
+        margin: 10px 0 5px; 
+        color: #fff; 
+        font-weight: 800;
+        font-size: 2rem; 
+        text-align: center; 
+        letter-spacing: -1px;
+        text-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+    }
+    
+    .subtitle { color: #8899a6; margin-bottom: 25px; font-size: 1rem; text-align: center; font-weight: 500; }
+
+    /* باقي الـ CSS كما هو تمامًا (لم يتم حذفه) */
+    .viewport {position:relative;width:100%;max-width:1000px;aspect-ratio:1000/667;height:auto;box-shadow:0 50px 80px -20px rgba(0,0,0,0.6);border-radius:24px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,0.1);}
+    .zoom-layer {width:100%;height:100%;position:relative;transition:transform .6s cubic-bezier(.34,1.56,.64,1);}
+    .anatomy-img {display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+    .overlay-layer {position:absolute;top:0;left:0;width:100%;height:100%;z-index:10;}
+    .muscle-zone {fill:rgba(255,255,255,0.01);stroke:rgba(0,242,255,0.3);stroke-width:1px;vector-effect:non-scaling-stroke;cursor:pointer;transition:all .3s ease;transform-box:fill-box;transform-origin:center;}
+    body.preview-mode .muscle-zone:hover {stroke-width:2px;stroke:var(--primary-color);fill:rgba(0,242,255,0.15);filter:drop-shadow(0 0 8px var(--primary-color));}
+    body.preview-mode .muscle-zone.active {stroke:#39ff14;stroke-width:3px;fill:rgba(57,255,20,0.2);filter:drop-shadow(0 0 15px rgba(57,255,20,0.6));}
+    body:not(.preview-mode) .muscle-zone.editing {stroke:#ff9f43;stroke-width:3px;stroke-dasharray:5;}
+    .backdrop {position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9990;opacity:0;visibility:hidden;transition:all .4s;backdrop-filter:blur(8px);}
+    .backdrop.show {opacity:1;visibility:visible;}
+    .info-card {position:fixed;top:50%;left:50%;transform:translate(-50%,-40%) scale(0.95);width:90%;max-width:400px;background:var(--card-bg);padding:25px;border-radius:24px;box-shadow:0 25px 50px rgba(0,0,0,0.5);z-index:9999;direction:rtl;color:#fff;opacity:0;visibility:hidden;transition:all .4s cubic-bezier(.19,1,.22,1);border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:15px;max-height:85vh;overflow-y:auto;}
+    .info-card.show {opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1);}
+    .info-card h2 {margin:0;font-size:1.5rem;color:var(--primary-color);border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;}
+    .exercise-btn {display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px;margin-bottom:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;text-align:right;cursor:pointer;font-weight:700;color:#eee;transition:.2s;font-size:1rem;}
+    .exercise-btn:hover {background:rgba(0,242,255,0.1);border-color:var(--primary-color);transform:translateX(-5px);}
+    .exercise-btn::after {content:'←';font-size:1.2rem;opacity:0.5;}
+    .main-muscle-img,.detail-img {width:100%;height:180px;object-fit:cover;border-radius:16px;background:#222;margin-bottom:15px;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+    .back-btn {background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:0.9rem;margin-bottom:15px;font-weight:bold;transition:.2s;}
+    .back-btn:hover {background:rgba(255,255,255,0.1);border-color:#fff;}
+    .close-popup-btn {position:absolute;top:15px;left:15px;border:none;background:rgba(255,255,255,0.1);color:#fff;width:36px;height:36px;border-radius:50%;font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;}
+    .close-popup-btn:hover {background:#ff4757;transform:rotate(90deg);}
+    #detailDesc {line-height:1.8;color:#ccc;font-size:1rem;background:rgba(0,0,0,0.2);padding:15px;border-radius:12px;}
+    .view-section {display:none;animation:slideIn .3s ease;}
+    .view-section.active {display:block;}
+    @keyframes slideIn {from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .toggle-admin-btn {position:fixed;bottom:20px;left:20px;background:rgba(0,0,0,0.9);color:#fff;border:1px solid var(--primary-color);padding:10px 20px;border-radius:30px;cursor:pointer;z-index:10001;font-weight:bold;box-shadow:0 0 15px rgba(0,0,0,0.5);transition:.3s;}
+    .toggle-admin-btn:hover {background:var(--primary-color);color:#000;box-shadow:0 0 25px var(--primary-color);}
+    .controller-panel {position:fixed;top:50px;left:20px;width:360px;background:rgba(20,20,20,0.98);border-radius:12px;display:none;flex-direction:column;z-index:10002;backdrop-filter:blur(15px);box-shadow:0 10px 40px rgba(0,0,0,0.8);border:1px solid #444;color:white;direction:rtl;max-height:85vh;overflow-y:auto;}
+    .control-group label {font-size:0.8rem;color:#aaa;display:block;margin-bottom:5px;}
+    input[type=text],input[type=number],textarea,select{width:100%;padding:10px;background:#111;color:white;border:1px solid #333;border-radius:6px;box-sizing:border-box;}
+    input[type=text]:focus,textarea:focus{border-color:var(--primary-color);outline:none;}
+    input[type=range]{width:100%;accent-color:var(--primary-color);}
+    .panel-header {background:#1a1a1a;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;}
+    .panel-tabs {display:flex;background:#111;border-bottom:1px solid #333;}
+    .tab-btn {flex:1;background:none;border:none;color:#777;padding:12px;cursor:pointer;border-bottom:2px solid transparent;transition:.3s;}
+    .tab-btn.active {color:var(--primary-color);border-bottom:2px solid var(--primary-color);background:rgba(0,242,255,0.05);}
+    .panel-body {padding:20px;display:none;flex-direction:column;gap:15px;}
+    .panel-body.active {display:flex;}
+    .exercise-block {background:#1a1a1a;padding:15px;border-radius:8px;border:1px solid #333;position:relative;margin-bottom:10px;}
+    .btn-add {background:#2ed573;color:white;border:none;padding:10px;width:100%;cursor:pointer;border-radius:6px;font-weight:bold;}
+    .btn-del {background:#ff4757;color:white;border:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:0.7rem;position:absolute;top:10px;left:10px;}
+    .action-row {display:flex;gap:10px;}
+    .btn-io {flex:1;background:#333;color:white;border:1px solid #555;padding:10px;border-radius:6px;cursor:pointer;transition:.2s;}
+    .btn-io:hover {border-color:var(--primary-color);color:var(--primary-color);}
+    .btn-save-html {width:100%;background:var(--primary-color);color:black;padding:12px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;margin-top:10px;box-shadow:0 0 15px rgba(0,242,255,0.3);}
+</style>
+</head>
+<body class="preview-mode">
+
+<h1 id="mainTitle">دليل التمارين الرياضية</h1>
+<p class="subtitle">اضغط على العضلة لعرض التمارين وشرح الأداء</p>
+
+<div class="viewport">
+    <div class="zoom-layer" id="zoomLayer">
+        <img id="mainAnatomyImage" src="" class="anatomy-img" onerror="this.src='https://placehold.co/1000x667/000/fff?text=No+Image'">
+        <svg class="overlay-layer" id="svgOverlay" viewBox="0 0 1000 667" preserveAspectRatio="none">
+            <path id="traps" class="muscle-zone" d="M140,135 L205,135 L200,165 L145,165 Z"></path>
+            <path id="shoulders-front" class="muscle-zone" d="M60,150 L125,145 L115,200 L50,195 Z M225,145 L290,150 L295,195 L230,200 Z"></path>
+            <path id="chest" class="muscle-zone" d="M90,165 L165,160 L160,215 L85,210 Z M180,160 L255,165 L260,210 L185,215 Z"></path>
+            <path id="abs" class="muscle-zone" d="M150,220 L195,220 L190,330 L155,330 Z"></path>
+            <path id="biceps" class="muscle-zone" d="M45,205 L95,205 L90,255 L40,255 Z M250,205 L300,205 L305,255 L255,255 Z"></path>
+            <path id="forearms" class="muscle-zone" d="M35,260 L85,260 L80,320 L40,315 Z M260,260 L310,260 L315,315 L265,320 Z"></path>
+            <path id="quads" class="muscle-zone" d="M85,340 L155,340 L145,450 L95,445 Z M190,340 L260,340 L260,445 L200,450 Z"></path>
+            <path id="calves" class="muscle-zone" d="M90,480 L140,480 L135,580 L95,580 Z M205,480 L255,480 L250,580 L210,580 Z"></path>
+            <path id="traps-back" class="muscle-zone" d="M660,100 L740,100 L720,170 L680,170 Z"></path>
+            <path id="shoulders-back" class="muscle-zone" d="M590,145 L650,145 L645,190 L595,185 Z M750,145 L810,145 L805,185 L755,190 Z"></path>
+            <path id="lats" class="muscle-zone" d="M620,195 L680,195 L675,280 L625,275 Z M720,195 L780,195 L775,275 L725,280 Z"></path>
+            <path id="triceps" class="muscle-zone" d="M580,195 L620,195 L615,250 L575,250 Z M780,195 L820,195 L825,250 L785,250 Z"></path>
+            <path id="forearms-back" class="muscle-zone" d="M575,255 L615,255 L610,315 L570,310 Z M785,255 L825,255 L830,315 L790,310 Z"></path>
+            <path id="lower-back" class="muscle-zone" d="M670,285 L730,285 L725,330 L675,330 Z"></path>
+            <path id="glutes" class="muscle-zone" d="M635,335 L695,335 L690,400 L640,400 Z M705,335 L765,335 L760,400 L710,400 Z"></path>
+            <path id="hamstrings" class="muscle-zone" d="M640,410 L690,410 L685,500 L645,500 Z M710,410 L760,410 L755,500 L715,500 Z"></path>
+            <path id="calves-back" class="muscle-zone" d="M645,520 L690,520 L685,610 L650,610 Z M710,520 L755,520 L750,610 L715,610 Z"></path>
+        </svg>
+    </div>
+</div>
+
+<div class="backdrop" id="backdrop" onclick="resetZoom()"></div>
+<div class="info-card" id="infoCard">
+    <button class="close-popup-btn" onclick="resetZoom()">×</button>
+    <h2 id="cardTitle"></h2>
+    <div id="viewList" class="view-section active">
+        <img id="mainMuscleImg" class="main-muscle-img" src="">
+        <div id="buttonsContainer"></div>
+    </div>
+    <div id="viewDetail" class="view-section">
+        <button class="back-btn" onclick="showListView()">🡠 قائمة التمارين</button>
+        <img src="" class="detail-img" id="detailImg">
+        <h3 id="detailTitle" style="color:var(--primary-color);"></h3>
+        <p id="detailDesc"></p>
+    </div>
+</div>
+
+<button class="toggle-admin-btn" onclick="toggleAdmin(true)">الإعدادات</button>
+
+<div id="adminPanel" class="controller-panel">
+    <div class="panel-header">
+        <span>لوحة التحكم</span>
+        <span id="saveStatus" style="color:#39ff14;display:none;font-size:0.8rem;">تم الحفظ</span>
+        <span onclick="toggleAdmin(false)" style="cursor:pointer;">✖</span>
+    </div>
+    <div class="control-group" style="padding:15px;background:#111;">
+        <label>العضلة الحالية:</label>
+        <select id="muscleSelector" onchange="loadMuscleData(this.value)"></select>
+    </div>
+    <div class="panel-tabs">
+        <button class="tab-btn" onclick="switchTab('layout')">الأبعاد</button>
+        <button class="tab-btn" onclick="switchTab('content')">المحتوى</button>
+        <button class="tab-btn active" onclick="switchTab('settings')">إعدادات</button>
+    </div>
+
+    <div id="tab-layout" class="panel-body">
+        <div class="control-group"><label>إزاحة X/Y</label><div style="display:flex;gap:10px;"><input type="range" min="-200" max="200" value="0" id="inpX"><input type="range" min="-200" max="200" value="0" id="inpY"></div></div>
+        <div class="control-group"><label>حجم عرض/طول</label><div style="display:flex;gap:10px;"><input type="range" min="0.3" max="3" step="0.05" value="1" id="inpScaleX"><input type="range" min="0.3" max="3" step="0.05" value="1" id="inpScaleY"></div></div>
+    </div>
+
+    <div id="tab-content" class="panel-body">
+        <h4 style="color:#ff9f43;margin:0;">بيانات العضلة</h4>
+        <div class="control-group"><label>اسم العضلة</label><input type="text" id="editTitle"></div>
+        <div class="control-group"><label>صورة العضلة</label><input type="text" id="editMainImg"></div>
+        <hr style="border-color:#333;">
+        <h4 style="color:var(--primary-color);">التمارين</h4>
+        <div id="exercisesContainer"></div>
+        <button class="btn-add" onclick="addExercise()">+ إضافة تمرين جديد</button>
+    </div>
+
+    <div id="tab-settings" class="panel-body active">
+        <h4 style="color:#ff9f43;">إعدادات عامة</h4>
+        <div class="control-group"><label>صورة الجسم الرئيسية</label><input type="text" id="mainImageInput"></div>
+        <h4 style="color:var(--primary-color);margin-top:20px;">استيراد / تصدير</h4>
+        <div class="action-row">
+            <button class="btn-io" onclick="exportDataJSON()">تصدير JSON</button>
+            <button class="btn-io" onclick="document.getElementById('importFile').click()">استيراد JSON</button>
+            <input type="file" id="importFile" style="display:none" accept=".json" onchange="handleImport(this)">
+        </div>
+        <h4 style="color:#ff9f43;margin-top:20px;">توليد التطبيق</h4>
+        <button class="btn-save-html" onclick="exportHTML()">حفظ نسخة العميل (نظيفة 100%)</button>
+        <hr style="border-color:#333;">
+        <div style="background:#222;padding:10px;border-radius:5px;display:flex;gap:10px;align-items:center;">
+            <input type="checkbox" id="previewToggle" checked onchange="togglePreviewMode()">
+            <label for="previewToggle" style="margin:0;cursor:pointer;">وضع المعاينة</label>
+        </div>
+        <button class="btn-io" style="background:#c0392b;margin-top:10px;" onclick="resetToFactory()">استعادة المصنع</button>
+    </div>
+</div>
+
+<script>
+/* ====================== البيانات الكاملة ====================== */
+let globalConfig = {"mainImage":"https://i.ibb.co/wbBr9k6/Whats-App-Image-2025-11-27-22-11-48-4d10cf33.jpg"};
+
+let defaultData = {
+    "chest":{"title":"عضلات الصدر","mainImg":"https://i.ibb.co/NgQGMmH6/Whats-App-Image-2025-11-27-21-36-27-825c4e27.jpg","exercises":[{"name":"ضغط بنش مستوي","desc":"استلقِ على الظهر، أنزل البار للصدر ثم ادفعه للأعلى.","img":"https://i.ibb.co.com/placehold/600x400"}],"t":{"x":"73","y":"-27","sx":"1.2","sy":"1"}},
+    "abs":{"title":"عضلات البطن","mainImg":"https://i.ibb.co/DDdvny6F/Whats-App-Image-2025-11-27-21-36-26-f78f4910.jpg","exercises":[{"name":"كرانش","desc":"ارفع كتفيك عن الأرض باستخدام البطن فقط.","img":""}],"t":{"x":"77","y":"-21","sx":"1.6","sy":"1.05"}},
+    "shoulders-front":{"title":"الكتف الأمامي","mainImg":"https://i.ibb.co/jPHtNbmh/Gemini-Generated-Image-7nocgz7nocgz7noc.png","exercises":[{"name":"ضغط أكتاف","desc":"ادفع الوزن من الكتف لأعلى الرأس.","img":""}],"t":{"x":"69","y":"-19","sx":"1.45","sy":"0.8"}},
+    "biceps":{"title":"البايسبس","mainImg":"https://i.ibb.co/Xx453bmd/Whats-App-Image-2025-11-27-21-36-33-2a871978.jpg","exercises":[{"name":"تبادل دامبل","desc":"ارفع الدامبل مع تدوير المعصم.","img":""}],"t":{"x":"73","y":"-30","sx":"1.35","sy":"0.95"}},
+    "forearms":{"title":"الساعد","mainImg":"https://i.ibb.co/NnrbvWqv/1.png","exercises":[{"name":"ثني المعصم","desc":"حرك المعصم فقط لأعلى ولأسفل.","img":""}],"t":{"x":"69","y":"-20","sx":"1.65","sy":"1.3"}},
+    "quads":{"title":"الفخذ الأمامي","mainImg":"https://i.ibb.co/7Hcm1By/Whats-App-Image-2025-11-27-21-36-27-9b953be4.jpg","exercises":[{"name":"سكوات","desc":"سيد التمارين، انزل بمؤخرتك للخلف.","img":""}],"t":{"x":"73","y":"0","sx":"1.4","sy":"1"}},
+    "calves":{"title":"السمانة","mainImg":"https://i.ibb.co/Rp6xfSwp/Unzz-titled.png","exercises":[{"name":"رفع الكعب","desc":"ارفع كعبك لأعلى بكامل المدى.","img":""}],"t":{"x":"73","y":"-7","sx":"1.6","sy":"0.7"}},
+    "traps":{"title":"الترابيس","mainImg":"https://i.ibb.co/qMM8Tgg4/xxcxc8-1d5824bbmm0c.jpg","exercises":[{"name":"شرجز","desc":"ارفع كتفيك نحو أذنيك.","img":""}],"t":{"x":"76","y":"-34","sx":"2","sy":"0.8"}},
+    "traps-back":{"title":"الترابيس خلفي","mainImg":"https://i.ibb.co/svp4tD7H/Whats-App-Image-2025-11-27-22-11-48-f41a8ca4.jpg","exercises":[],"t":{"x":"70","y":"9","sx":"2","sy":"1.25"}},
+    "shoulders-back":{"title":"الكتف الخلفي","mainImg":"https://i.ibb.co/84fYPRFy/x.png","exercises":[{"name":"رفرفة خلفي","desc":"ارفع الدامبل للجانبين من الخلف.","img":""}],"t":{"x":"69","y":"-19","sx":"1.4","sy":"0.8"}},
+    "lats":{"title":"الجناح","mainImg":"https://i.ibb.co/0VKTdYM8/Whats-App-Image-2025-11-27-22-11-48-6b4a59ce.jpg","exercises":[{"name":"سحب عالي","desc":"اسحب البار لأسفل بقبضة واسعة.","img":""}],"t":{"x":"70","y":"-9","sx":"1.35","sy":"1.25"}},
+    "triceps":{"title":"الترايسبس","mainImg":"https://i.ibb.co/DfmgbnX9/Untcitcccled.png","exercises":[{"name":"دفع كابل","desc":"ادفع الحبل لأسفل مع تثبيت الكوع.","img":""}],"t":{"x":"66","y":"-19","sx":"1.55","sy":"1.1"}},
+    "forearms-back":{"title":"الساعد الخلفي","mainImg":"https://i.ibb.co/9kbMmTYw/2.png","exercises":[{"name":"مرجحة معكوسة","desc":"امسك البار بقبضة معكوسة.","img":""}],"t":{"x":"69","y":"-4","sx":"1.8","sy":"0.75"}},
+    "lower-back":{"title":"أسفل الظهر","mainImg":"https://i.ibb.co/m5QTGCHL/Untisstled.png","exercises":[{"name":"ديدليفت","desc":"ارفع البار مع استقامة الظهر.","img":""}],"t":{"x":"69","y":"-37","sx":"1","sy":"1"}},
+    "glutes":{"title":"المؤخرة","mainImg":"https://i.ibb.co/JWpX18mR/Whats-App-Image-2025-11-27-21-36-26-d025ed78.jpg","exercises":[{"name":"هيب ثرست","desc":"ارفع الحوض للأعلى بقوة.","img":""}],"t":{"x":"71","y":"-42","sx":"1.25","sy":"1"}},
+    "hamstrings":{"title":"الفخذ الخلفي","mainImg":"https://i.ibb.co/qYtJqVqN/Untxxdditled.png","exercises":[{"name":"ليج كيرل","desc":"ثني الركبة على الجهاز.","img":""}],"t":{"x":"74","y":"-46","sx":"1.85","sy":"1.2"}},
+    "calves-back":{"title":"السمانة الداخلية","mainImg":"https://i.ibb.co/F49bVPYc/Untixxxxtled.png","exercises":[{"name":"رفع كعب جالس","desc":"يستهدف عضلة السوليوس.","img":""}],"t":{"x":"73","y":"-54","sx":"2","sy":"0.8"}}
+};
+
+const zoomMap = {"chest":"17% 25%","abs":"17% 40%","shoulders-front":"17% 25%","biceps":"17% 33%","forearms":"17% 42%","quads":"17% 58%","calves":"17% 78%","traps":"17% 20%","traps-back":"70% 20%","shoulders-back":"70% 23%","lats":"70% 35%","triceps":"70% 32%","forearms-back":"70% 42%","lower-back":"70% 45%","glutes":"70% 54%","hamstrings":"70% 66%","calves-back":"70% 82%"};
+
+let currentId = "chest", isPreview = true;
+const LS_KEY = "CyberGym_Final_2025";
+
+/* ====================== الأصوات ====================== */
+const audioFiles = {click:new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'),open:new Audio('https://assets.mixkit.co/active_storage/sfx/2574/2574-preview.mp3'),close:new Audio('https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3')};
+Object.values(audioFiles).forEach(a=>a.volume=0.5);
+function playSfx(t){if(audioFiles[t]){audioFiles[t].currentTime=0;audioFiles[t].play().catch(()=>{})}}
+
+/* ====================== الدوال الأساسية ====================== */
+function init(){
+    const saved = localStorage.getItem(LS_KEY);
+    if(saved){try{const p=JSON.parse(saved);if(p.config)globalConfig=p.config;if(p.data)defaultData={...defaultData,...p.data};}catch(e){}}
+    document.getElementById('mainImageInput').value = globalConfig.mainImage;
+    document.getElementById('mainAnatomyImage').src = globalConfig.mainImage;
+
+    const sel = document.getElementById('muscleSelector'); sel.innerHTML='';
+    document.querySelectorAll('.muscle-zone').forEach(el=>{
+        if(!defaultData[el.id]) defaultData[el.id] = {title:el.id,exercises:[],t:{x:0,y:0,sx:1,sy:1}};
+        const opt=document.createElement('option'); opt.value=el.id; opt.text=defaultData[el.id].title||el.id; sel.appendChild(opt);
+        updateDOMTransform(el.id);
+        el.addEventListener('click', e=>{ if(isPreview) activateZone(el); else {loadMuscleData(el.id);toggleAdmin(true);} e.stopPropagation(); });
+    });
+
+    ['inpX','inpY','inpScaleX','inpScaleY'].forEach(id=>document.getElementById(id).addEventListener('input',updateLayout));
+    document.getElementById('editTitle').addEventListener('input',e=>{defaultData[currentId].title=e.target.value;save();});
+    document.getElementById('editMainImg').addEventListener('input',e=>{defaultData[currentId].mainImg=e.target.value;save();});
+    document.getElementById('mainImageInput').addEventListener('input',e=>{globalConfig.mainImage=e.target.value;document.getElementById('mainAnatomyImage').src=e.target.value;save();});
+}
+function activateZone(zone){
+    playSfx('open');
+    document.querySelectorAll('.muscle-zone').forEach(z=>z.classList.remove('active')); zone.classList.add('active');
+    const origin = zoomMap[zone.id]||"50% 50%";
+    const zl=document.getElementById('zoomLayer'); zl.style.transformOrigin=origin; zl.style.transform="scale(2.3)";
+    const data=defaultData[zone.id];
+    document.getElementById('cardTitle').textContent=data.title;
+    const img=document.getElementById('mainMuscleImg'); img.src=data.mainImg||''; img.style.display=data.mainImg?'block':'none';
+    const bc=document.getElementById('buttonsContainer'); bc.innerHTML='';
+    if(data.exercises&&data.exercises.length>0){data.exercises.forEach(ex=>{const b=document.createElement('div');b.className='exercise-btn';b.textContent=ex.name;b.onclick=()=>showDetail(ex);bc.appendChild(b);});}
+    else bc.innerHTML='<p style="text-align:center;color:#888;padding:20px;">لا توجد تمارين</p>';
+    showListView();
+    setTimeout(()=>{document.getElementById('backdrop').classList.add('show');document.getElementById('infoCard').classList.add('show');},100);
+}
+function showDetail(ex){document.getElementById('detailTitle').textContent=ex.name;document.getElementById('detailDesc').textContent=ex.desc||"لا يوجد وصف";document.getElementById('detailImg').src=ex.img||'https://placehold.co/600x400/222/777?text=لا+صورة';document.getElementById('viewList').classList.remove('active');document.getElementById('viewDetail').classList.add('active');}
+function showListView(){document.getElementById('viewDetail').classList.remove('active');document.getElementById('viewList').classList.add('active');}
+function resetZoom(){playSfx('close');document.getElementById('infoCard').classList.remove('show');document.getElementById('backdrop').classList.remove('show');document.getElementById('zoomLayer').style.transform="scale(1)";setTimeout(()=>{document.querySelectorAll('.muscle-zone').forEach(z=>z.classList.remove('active'));},300);}
+function updateDOMTransform(id){const el=document.getElementById(id);if(el&&defaultData[id]?.t){const t=defaultData[id].t;el.style.transform=`translate(${t.x}px,${t.y}px) scale(${t.sx},${t.sy})`;}}
+function toggleAdmin(show){document.getElementById('adminPanel').style.display=show?'flex':'none';if(show)loadMuscleData(currentId);}
+function switchTab(n){document.querySelectorAll('.panel-body').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');event.target.classList.add('active');}
+function loadMuscleData(id){currentId=id;document.getElementById('muscleSelector').value=id;document.querySelectorAll('.muscle-zone').forEach(z=>z.classList.remove('editing'));document.getElementById(id).classList.add('editing');const d=defaultData[id];document.getElementById('inpX').value=d.t.x;document.getElementById('inpY').value=d.t.y;document.getElementById('inpScaleX').value=d.t.sx;document.getElementById('inpScaleY').value=d.t.sy;document.getElementById('editTitle').value=d.title;document.getElementById('editMainImg').value=d.mainImg||'';renderExercises(d.exercises||[]);}
+function renderExercises(list){const c=document.getElementById('exercisesContainer');c.innerHTML='';list.forEach((ex,i)=>{const div=document.createElement('div');div.className='exercise-block';div.innerHTML=`<button class="btn-del" onclick="deleteExercise(${i})">حذف</button><input type="text" value="${ex.name}" oninput="updateEx(${i},'name',this.value)"><input type="text" value="${ex.img||''}" oninput="updateEx(${i},'img',this.value)"><textarea rows="3" oninput="updateEx(${i},'desc',this.value)">${ex.desc||''}</textarea>`;c.appendChild(div);});}
+window.addExercise=()=>{defaultData[currentId].exercises.push({name:"تمرين جديد",desc:"",img:""});renderExercises(defaultData[currentId].exercises);save();}
+window.deleteExercise=i=>{defaultData[currentId].exercises.splice(i,1);renderExercises(defaultData[currentId].exercises);save();}
+window.updateEx=(i,k,v)=>{defaultData[currentId].exercises[i][k]=v;save();}
+function updateLayout(){const t=defaultData[currentId].t;t.x=document.getElementById('inpX').value;t.y=document.getElementById('inpY').value;t.sx=document.getElementById('inpScaleX').value;t.sy=document.getElementById('inpScaleY').value;updateDOMTransform(currentId);save();}
+function save(){localStorage.setItem(LS_KEY,JSON.stringify({config:globalConfig,data:defaultData}));document.getElementById('saveStatus').style.display='block';setTimeout(()=>{document.getElementById('saveStatus').style.display='none';},1200);}
+function exportDataJSON(){const b=new Blob([JSON.stringify({config:globalConfig,data:defaultData},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='CyberGym_Data.json';a.click();}
+window.handleImport=f=>{const r=new FileReader();r.onload=e=>{try{const j=JSON.parse(e.target.result);globalConfig=j.config;defaultData=j.data;save();alert('تم الاستيراد بنجاح!');location.reload();}catch(err){alert('خطأ في الملف JSON');}};r.readAsText(f.files[0]);}
+function togglePreviewMode(){isPreview=document.getElementById('previewToggle').checked;document.body.classList.toggle('preview-mode',isPreview);if(!isPreview&&currentId)document.getElementById(currentId).classList.add('editing');}
+function resetToFactory(){if(confirm('هل أنت متأكد؟ سيتم حذف كل شيء')){localStorage.removeItem(LS_KEY);location.reload();}}
+
+/* ====================== دالة التصدير النظيفة 100% ====================== */
+function exportHTML(){
+    const css = document.querySelector('style').innerHTML;
+    const svg = document.querySelector('#svgOverlay').innerHTML;
+
+    const clientScript = `
+const globalConfig = ${JSON.stringify(globalConfig)};
+const defaultData = ${JSON.stringify(defaultData)};
+const zoomMap = ${JSON.stringify(zoomMap)};
+const audioFiles = {click:new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'),open:new Audio('https://assets.mixkit.co/active_storage/sfx/2574/2574-preview.mp3'),close:new Audio('https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3')};
+Object.values(audioFiles).forEach(a=>a.volume=0.5);
+function playSfx(t){if(audioFiles[t]){audioFiles[t].currentTime=0;audioFiles[t].play().catch(()=>{})}}
+document.addEventListener('click',e=>{if(e.target.classList.contains('muscle-zone'))return;if(e.target.closest('button')||e.target.classList.contains('exercise-btn'))playSfx('click');});
+function updateDOMTransform(id){const el=document.getElementById(id);if(el&&defaultData[id]?.t){const t=defaultData[id].t;el.style.transform=\`translate(\${t.x}px,\${t.y}px) scale(\${t.sx},\${t.sy})\`;}}
+function activateZone(z){playSfx('open');document.querySelectorAll('.muscle-zone').forEach(x=>x.classList.remove('active'));z.classList.add('active');const o=zoomMap[z.id]||'50% 50%';document.getElementById('zoomLayer').style.transformOrigin=o;document.getElementById('zoomLayer').style.transform='scale(2.3)';const d=defaultData[z.id]||{title:z.id,exercises:[]};document.getElementById('cardTitle').textContent=d.title;const mi=document.getElementById('mainMuscleImg');mi.src=d.mainImg||'';mi.style.display=d.mainImg?'block':'none';const bc=document.getElementById('buttonsContainer');bc.innerHTML='';if(d.exercises&&d.exercises.length>0){d.exercises.forEach(ex=>{const b=document.createElement('div');b.className='exercise-btn';b.textContent=ex.name;b.onclick=()=>{document.getElementById('detailTitle').textContent=ex.name;document.getElementById('detailDesc').textContent=ex.desc||'لا وصف';document.getElementById('detailImg').src=ex.img||'https://placehold.co/600x400/222/777?text=لا+صورة';document.getElementById('viewList').classList.remove('active');document.getElementById('viewDetail').classList.add('active');};bc.appendChild(b);});}else bc.innerHTML='<p style="text-align:center;color:#888;padding:20px;">لا توجد تمارين</p>';setTimeout(()=>{document.getElementById('backdrop').classList.add('show');document.getElementById('infoCard').classList.add('show');},100);}
+function resetZoom(){playSfx('close');document.getElementById('infoCard').classList.remove('show');document.getElementById('backdrop').classList.remove('show');document.getElementById('zoomLayer').style.transform='scale(1)';setTimeout(()=>{document.querySelectorAll('.muscle-zone').forEach(x=>x.classList.remove('active'));},300);}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('mainAnatomyImage').src=globalConfig.mainImage;document.querySelectorAll('.muscle-zone').forEach(z=>{updateDOMTransform(z.id);z.addEventListener('click',e=>{activateZone(z);e.stopPropagation();});});});
+`;
+
+    const finalHTML = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>دليل التمارين الاحترافي</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body class="preview-mode"><h1>دليل التمارين الرياضية</h1><p class="subtitle">اضغط على العضلة لعرض التمارين</p><div class="viewport"><div class="zoom-layer" id="zoomLayer"><img id="mainAnatomyImage" src="${globalConfig.mainImage}" class="anatomy-img"><svg class="overlay-layer" id="svgOverlay" viewBox="0 0 1000 667" preserveAspectRatio="none">${svg}</svg></div></div><div class="backdrop" id="backdrop" onclick="resetZoom()"></div><div class="info-card" id="infoCard"><button class="close-popup-btn" onclick="resetZoom()">×</button><h2 id="cardTitle"></h2><div id="viewList" class="view-section active"><img id="mainMuscleImg" class="main-muscle-img" src=""><div id="buttonsContainer"></div></div><div id="viewDetail" class="view-section"><button class="back-btn" onclick="document.getElementById('viewDetail').classList.remove('active');document.getElementById('viewList').classList.add('active');">🡠 قائمة التمارين</button><img src="" class="detail-img" id="detailImg"><h3 id="detailTitle"></h3><p id="detailDesc"></p></div></div><script>${clientScript}<\/script></body></html>`;
+
+    const blob = new Blob([finalHTML], {type: 'text/html;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'CyberGym_النهائي.html'; a.click();
+    URL.revokeObjectURL(url);
+    alert('تم التصدير بنجاح! الملف نظيف 100% وجاهز للتوزيع');
+}
+
+init();
+</script>
+</body>
+</html>
